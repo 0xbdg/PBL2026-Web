@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\WellnessSession;
+use App\Models\SpaLocation;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,9 +39,9 @@ class PemantauanController extends Controller
             ->distinct()
             ->pluck('nama_wisatawan');
 
-        $daftarResort = WellnessSession::select('lokasi_resort')
+        $daftarResort = SpaLocation::orderBy('spa_name')
             ->distinct()
-            ->pluck('lokasi_resort');
+            ->pluck('spa_name');
 
         return view('pemantauan.index', compact('sesiAktif', 'daftarWisatawan', 'daftarResort'));
     }

@@ -28,14 +28,14 @@
 
             {{-- Filter Lokasi Resort --}}
             <div>
-                <label for="lokasi_resort" class="mb-1 block text-sm font-medium text-slate-600">Lokasi Resort</label>
-                <select id="lokasi_resort" name="lokasi_resort"
+                <label for="lokasi_spa" class="mb-1 block text-sm font-medium text-slate-600">Lokasi Spa</label>
+                <select id="lokasi_spa" name="lokasi_spa"
                         class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-200">
                     <option value="">Semua Lokasi</option>
-                    @foreach ($daftarResort as $lokasi)
-                        <option value="{{ $lokasi }}" {{ request('lokasi_resort') == $lokasi ? 'selected' : '' }}>
-                            {{ $lokasi }}
-                        </option>
+                    @foreach ($daftarResort as $spaName)
+                    <option value="{{ $spaName }}" @selected(request('lokasi_spa') === $spaName)>
+                        {{ $spaName }}
+                    </option>
                     @endforeach
                 </select>
             </div>
