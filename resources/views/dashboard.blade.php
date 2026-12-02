@@ -388,6 +388,7 @@
 
                 isi('avg-relaksasi', d.rata_relaksasi.toFixed(1));
                 isi('avg-hr', d.rata_detak_jantung);
+                isi('avg-gsr', d.rata_gsr_eda.toFixed(1));
                 isi('avg-suhu', d.rata_suhu_kulit.toFixed(1));
 
                 isi('waktu-update', s.waktu);

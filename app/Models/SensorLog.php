@@ -20,7 +20,7 @@ class SensorLog extends Model
         'wellness_session_id',
         'detak_jantung',
         'suhu_kulit',
-        'gsr_eda',
+        'gsr_raw',
         'tingkat_relaksasi',
         'status_klasifikasi',
         'recorded_at',
@@ -29,7 +29,7 @@ class SensorLog extends Model
     protected $casts = [
         'detak_jantung' => 'integer',
         'suhu_kulit' => 'float',
-        'gsr_eda' => 'float',
+        'gsr_raw' => 'integer',
         'tingkat_relaksasi' => 'float',
         'recorded_at' => 'datetime',
     ];
@@ -44,7 +44,7 @@ class SensorLog extends Model
      */
     protected function badgeClass(): Attribute
     {
-        return Attribute::get(fn () => match ($this->status_klasifikasi) {
+        return Attribute::get(fn() => match ($this->status_klasifikasi) {
             'Rileks' => 'bg-emerald-100 text-emerald-700 ring-emerald-200',
             'Stres Akut' => 'bg-rose-100 text-rose-700 ring-rose-200',
             'Pemulihan' => 'bg-amber-100 text-amber-700 ring-amber-200',

@@ -27,7 +27,7 @@ class SensorLogFactory extends Factory
      */
     public function klasifikasi(string $status): static
     {
-        return $this->state(fn () => $this->profil($status));
+        return $this->state(fn() => $this->profil($status));
     }
 
     /**
@@ -50,3 +50,4 @@ class SensorLogFactory extends Factory
         ];
     }
 }
+

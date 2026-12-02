@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\SensorLog;
-use App\Models\User;
 use App\Models\WellnessSession;
 use Illuminate\Database\Seeder;
 
@@ -55,4 +54,3 @@ class WellnessSeeder extends Seeder
         }
     }
 }
-
