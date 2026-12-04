@@ -184,16 +184,16 @@
                 </div>
 
                 <!-- MAX30102 -->
-                <div class="flex flex-col rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+                <div id="card-hr-{{ $device['id'] }}" class="flex flex-col bg-amber-200 rounded-2xl p-6 shadow-sm ring-1 ring-slate-200">
                     <div class="flex items-start justify-between">
-                        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-600">
                             <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M9 3v2m6-2v2M9 19v2m6-2v2M3 9h2m-2 6h2m14-6h2m-2 6h2M7 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/>
                             </svg>
                         </div>
-                        <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset {{ $online ? 'bg-emerald-100 text-emerald-700 ring-emerald-200' : 'bg-rose-100 text-rose-700 ring-rose-200' }}">
-                            <span class="h-1.5 w-1.5 rounded-full {{ $online ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
-                            {{ $online ? 'Online' : 'Offline' }}
+                        <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold">
+                            <span id="dot-hr-{{ $device['id'] }}" class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                            <span id="status-hr-{{ $device['id'] }}" class="status-box text-amber-600">Menunggu</span>
                         </span>
                     </div>
 
@@ -203,7 +203,7 @@
                     <dl class="mt-4 space-y-2 border-t border-slate-100 pt-4 text-sm">
                         <div class="flex justify-between">
                             <dt class="text-slate-500">Pembacaan</dt>
-                            <dd class="font-semibold text-slate-800">-</dd>
+                            <dd id="hr-value-{{ $device['id'] }}" class="font-semibold text-slate-800">-</dd>
                         </div>
                         <div class="flex justify-between">
                             <dt class="text-slate-500">Topic</dt>
@@ -389,7 +389,7 @@
 
                 // Subscribe otomatis ke topik ESP32 dan GSR tiap perangkat
                 devices.forEach(dev => {
-                    [dev.esp32_topic, dev.gsr_topic].forEach(topic => {
+                    [dev.esp32_topic, dev.gsr_topic, dev.heartrate_topic].forEach(topic => {
                         if (!topic) return;
                         client.subscribe(topic, function (err) {
                             if (!err) {
@@ -411,19 +411,99 @@
                 }
             });
 
-            // Terapkan tampilan status (Menunggu / Terhubung / Terputus) ke satu kartu
-            function applyStatus(cardEl, dotEl, statusEl, message) {
-                if (!statusEl) return;
-                statusEl.innerText = message;
-                const msg = message.toLowerCase();
+            // Gaya tiap status. Class ditulis utuh (bukan disambung) supaya terbaca oleh Tailwind.
+            const STATUS_STYLE = {
+                emerald: {
+                    card: 'flex flex-col bg-emerald-200 rounded-2xl p-6 shadow-sm ring-1 ring-slate-200',
+                    dot: 'h-1.5 w-1.5 rounded-full bg-emerald-500',
+                    text: 'status-box text-emerald-600'
+                },
+                rose: {
+                    card: 'flex flex-col bg-rose-200 rounded-2xl p-6 shadow-sm ring-1 ring-slate-200',
+                    dot: 'h-1.5 w-1.5 rounded-full bg-rose-500',
+                    text: 'status-box text-rose-600'
+                },
+                amber: {
+                    card: 'flex flex-col bg-amber-200 rounded-2xl p-6 shadow-sm ring-1 ring-slate-200',
+                    dot: 'h-1.5 w-1.5 rounded-full bg-amber-500',
+                    text: 'status-box text-amber-600'
+                }
+            };
 
+            // Terapkan warna + teks status ke satu kartu
+            function applyColor(cardEl, dotEl, statusEl, color, label) {
+                const s = STATUS_STYLE[color];
+                if (statusEl) { statusEl.innerText = label; statusEl.className = s.text; }
+                if (dotEl) dotEl.className = s.dot;
+                if (cardEl) cardEl.className = s.card;
+            }
+
+            // Status berdasarkan pesan (Menunggu / Terhubung / Terputus) untuk ESP32 dan GSR
+            function applyStatus(cardEl, dotEl, statusEl, message) {
+                const msg = message.toLowerCase();
                 let color = 'amber';
                 if (msg.includes('terhubung')) color = 'emerald';
                 else if (msg.includes('terputus')) color = 'rose';
+                applyColor(cardEl, dotEl, statusEl, color, message);
+            }
 
-                if (dotEl) dotEl.className = `h-1.5 w-1.5 rounded-full bg-${color}-500`;
-                if (cardEl) cardEl.className = `flex flex-col bg-${color}-200 rounded-2xl p-6 shadow-sm ring-1 ring-slate-200`;
-                statusEl.className = `status-box text-${color}-600`;
+            // Status + pembacaan kartu MAX30102:
+            // angka = BPM terbaca (hijau), "Error" / "Terputus" = merah, selain itu = kuning
+            function applyHrStatus(dev, message) {
+                const text = String(message).trim();
+                const msg = text.toLowerCase();
+                let color = 'amber', label = 'Menunggu', reading = text;
+
+                if (msg.includes('error')) {
+                    color = 'rose'; label = 'Error'; reading = 'Error';
+                } else if (msg.includes('terputus')) {
+                    color = 'rose'; label = 'Terputus'; reading = '-';
+                } else if (text !== '' && !isNaN(text)) {
+                    color = 'emerald'; label = 'Terhubung'; reading = `${text} BPM`;
+                }
+
+                applyColor(
+                    document.getElementById(`card-hr-${dev.id}`),
+                    document.getElementById(`dot-hr-${dev.id}`),
+                    document.getElementById(`status-hr-${dev.id}`),
+                    color,
+                    label
+                );
+                const valueEl = document.getElementById(`hr-value-${dev.id}`);
+                if (valueEl) valueEl.innerText = reading;
+            }
+
+            // Batas nilai GSR (µS). Di luar batas ini dianggap error:
+            // 0.00 = tidak ada konduktansi, 50.0 = pin tidak menerima sinyal (sensor lepas)
+            const GSR_G_MIN = 0.01;
+            const GSR_G_MAX = 49.9;
+
+            // Status + pembacaan kartu Grove-GSR:
+            // angka normal = hijau, error (0.00 / 50.0 / N/A / Error) = merah
+            function applyGsrStatus(dev, message) {
+                const text = String(message).trim();
+                const msg = text.toLowerCase();
+                let color = 'amber', label = 'Menunggu', reading = text;
+
+                const isNumber = text !== '' && !isNaN(text);
+                const value = parseFloat(text);
+
+                if (msg.includes('error') || msg.includes('n/a') ||
+                    (isNumber && (value < GSR_G_MIN || value >= GSR_G_MAX))) {
+                    color = 'rose'; label = 'Error'; reading = 'Error';
+                } else if (isNumber) {
+                    color = 'emerald'; label = 'Terhubung'; reading = `${text} µS`;
+                }
+
+                applyColor(
+                    document.getElementById(`card-gsr-${dev.id}`),
+                    document.getElementById(`dot-gsr-${dev.id}`),
+                    document.getElementById(`status-gsr-${dev.id}`),
+                    color,
+                    label
+                );
+                const valueEl = document.getElementById(`gsr-value-${dev.id}`);
+                if (valueEl) valueEl.innerText = reading;
             }
 
             // Ubah status kartu ESP32 dan GSR sekaligus untuk satu perangkat
@@ -453,6 +533,7 @@
                     if (!lastSeen[dev.id]) lastSeen[dev.id] = Date.now();
                     if (Date.now() - lastSeen[dev.id] > DATA_TIMEOUT) {
                         setDeviceStatus(dev, 'Terputus');
+                        applyHrStatus(dev, 'Terputus');
                     }
                 });
             }, 1000);
@@ -501,16 +582,25 @@
                         );
                     }
 
+                    // ===== MAX30102 ikut merah saat ESP32 putus =====
+                    if (topic === esp32Topic && message.toLowerCase().includes('terputus')) {
+                        applyHrStatus(dev, 'Terputus');
+                    }
+
+                    // ===== Pembacaan MAX30102 =====
+                    if (topic === dev.heartrate_topic) {
+                        lastSeen[dev.id] = Date.now();   // data masuk = perangkat hidup
+                        applyHrStatus(dev, message);
+                    }
+
                     // ===== Pembacaan Grove-GSR =====
                     if (topic === dev.gsr_topic) {
-                        const gsrEl = document.getElementById(`gsr-value-${dev.id}`);
-                        if (gsrEl) {
-                            gsrEl.innerText = message;
-                        }
-
-                        // Ada data masuk berarti perangkat hidup
+                        // Ada data masuk berarti perangkat hidup (kartu ESP32 hijau)
                         lastSeen[dev.id] = Date.now();
                         setDeviceStatus(dev, 'Terhubung');
+
+                        // Kartu GSR: angka = hijau, "Error" = merah
+                        applyGsrStatus(dev, message);
                     }
                 });
             });
