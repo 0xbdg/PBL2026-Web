@@ -374,7 +374,7 @@
             console.log(devices);
 
             // Ganti dengan IP lokal komputer/server Mosquitto Anda
-            const brokerUrl = 'ws://192.168.1.91:9001';
+            const brokerUrl = 'ws://172.19.150.10:9001';
 
             const client = mqtt.connect(brokerUrl, {
                 clientId: 'laravel_dashboard_' + Math.random().toString(16).substr(2, 8)

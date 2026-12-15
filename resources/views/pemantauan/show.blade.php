@@ -12,6 +12,10 @@
             Sesi {{ ucfirst($sesi->status_sesi) }}
         </span>
     </div>
+    {{-- TESTING --}}
+    {{ $device?->gsr_topic }}
+    {{ $device?->heartrate_topic }}
+    {{ $device?->temp_topic }}
 
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {{-- Indeks Relaksasi: gauge chart + smiley --}}
