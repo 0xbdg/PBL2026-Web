@@ -48,13 +48,7 @@
         </p>
       </div>
 
-      <!-- Bottom Sensor Info -->
-      <div class="z-10 bg-emerald-900/40 border border-emerald-500/20 rounded-2xl p-4 max-w-lg backdrop-blur-sm">
-        <p class="text-xs font-medium text-emerald-200 mb-1">Sensor Terintegrasi</p>
-        <p class="text-xs text-emerald-300/70">
-          Grove-GSR &bull; MAX30102 &bull; MAX30205 &bull; ESP32
-        </p>
-      </div>
+
 
     </div>
 
