@@ -16,6 +16,8 @@ class WisatawanController extends Controller
     public function index(Request $request): View
     {
         $keyword = trim((string) $request->query('q'));
+        $status  = $request->query('status');
+        $status  = in_array($status, ['aktif', 'selesai'], true) ? $status : '';
 
         $daftarSesi = WellnessSession::with('latestLog')
             ->withCount('sensorLogs')
@@ -25,6 +27,7 @@ class WisatawanController extends Controller
                         ->orWhere('lokasi_resort', 'like', "%{$keyword}%");
                 });
             })
+            ->when($status !== '', fn($query) => $query->where('status_sesi', $status))
             ->latest('tanggal_sesi')
             ->latest('id')
             ->paginate(8)
@@ -32,7 +35,8 @@ class WisatawanController extends Controller
 
         return view('wisatawan.index', [
             'daftarSesi' => $daftarSesi,
-            'keyword' => $keyword,
+            'keyword'    => $keyword,
+            'status'     => $status,
         ]);
     }
     public function create()

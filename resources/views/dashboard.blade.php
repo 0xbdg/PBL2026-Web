@@ -59,7 +59,15 @@
     <x-slot:title>Beranda</x-slot:title>
 
     {{-- Panel utama: gauge (kiri) + kartu rata-rata (kanan) --}}
-    <section id="hero-box" class="{{ $kelasHero[$s['status']] ?? $kelasHero['Rileks'] }} relative -mx-4 -mt-4 overflow-hidden sm:-mx-6 sm:-mt-6 lg:-mx-8 lg:-mt-8 bg-gradient-to-r text-white shadow-lg flex min-h-[100svh] flex-col">
+    <section id="hero-box" class="relative -mx-4 -mt-4 overflow-hidden sm:-mx-6 sm:-mt-6 lg:-mx-8 lg:-mt-8 text-white shadow-lg flex min-h-[100svh] flex-col">
+        {{-- Lapisan 1: warna status polos (gradien) --}}
+        <div id="hero-overlay" class="pointer-events-none absolute inset-0 bg-gradient-to-r {{ $kelasHero[$s['status']] ?? $kelasHero['Rileks'] }}"></div>
+
+        {{-- Lapisan 2: motif putih (file: public/images/background.png, timpa file lama).
+             Tipis/tebalnya diatur lewat opacity di style (0.1 - 0.4) --}}
+        <div class="pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat"
+             style="background-image: url('{{ asset('images/background.png') }}'); opacity: .18;"></div>
+
         {{-- Info sesi aktif (dropdown) --}}
         @if ($sesi)
             <form method="GET" action="{{ url()->current() }}" class="relative z-10 m-4 flex flex-col gap-1.5 text-sm text-white/90 sm:m-6 sm:flex-row sm:items-center sm:gap-2">
@@ -77,9 +85,6 @@
         @else
             <p class="relative z-10 m-4 text-sm text-white/80 sm:m-6">Belum ada sesi aktif.</p>
         @endif
-
-        <div class="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full bg-white/10"></div>
-        <div class="pointer-events-none absolute -bottom-20 right-24 h-48 w-48 rounded-full bg-white/10"></div>
 
         <div class="relative my-auto grid w-full items-center gap-6 px-4 py-6 sm:gap-8 sm:px-8 lg:grid-cols-2">
             {{-- Kiri: gauge dengan smiley --}}
@@ -135,7 +140,7 @@
                 {{-- Saran tindakan sesuai indikasi --}}
                 <div class="mt-4 w-full max-w-md">
                     @foreach ($saran as $namaStatus => $item)
-                        <div id="{{ $item['id'] }}" class="rounded-2xl bg-white/15 p-4 text-left {{ ($saran[$s['status']] ?? $saran['Belum ada data'])['id'] === $item['id'] ? '' : 'hidden' }}">
+                        <div id="{{ $item['id'] }}" class="rounded-2xl bg-white/15 p-4 text-left backdrop-blur-sm {{ ($saran[$s['status']] ?? $saran['Belum ada data'])['id'] === $item['id'] ? '' : 'hidden' }}">
                             <p class="text-sm font-bold">{{ $item['judul'] }}</p>
                             <ul class="mt-2 list-disc space-y-1 pl-5 text-xs text-emerald-50 sm:text-sm">
                                 @foreach ($item['poin'] as $poin)
@@ -147,7 +152,7 @@
                 </div>
             </div>
 
-            {{-- Kanan: 3 kartu rata-rata (bertumpuk) --}}
+            {{-- Kanan: 4 kartu rata-rata (bertumpuk) --}}
             <div class="flex flex-col gap-4">
                 <div class="flex items-center gap-3 rounded-2xl bg-white p-4 text-slate-800 shadow-sm ring-1 ring-slate-200 sm:gap-4 sm:p-5">
                     <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl sm:h-14 sm:w-14 bg-emerald-100 text-emerald-600">
@@ -178,9 +183,10 @@
                         <p class="text-2xl font-bold text-slate-800"><span id="avg-suhu">{{ number_format($ringkasan['rata_suhu_kulit'], 1) }}</span> <span>°C</span></p>
                     </div>
                 </div>
+
                 <div class="flex items-center gap-3 rounded-2xl bg-white p-4 text-slate-800 shadow-sm ring-1 ring-slate-200 sm:gap-4 sm:p-5">
                     <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl sm:h-14 sm:w-14 bg-cyan-100 text-cyan-600">
-                       <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M5 11V5a2.5 2.5 0 0 1 5 0v6"/>
                             <path d="M5 7.5h5"/>
                             <path d="M14 11V5a2.5 2.5 0 0 1 5 0v6"/>
@@ -192,7 +198,7 @@
                     </div>
                     <div>
                         <p class="text-xs font-medium text-slate-500">Rata-Rata Resistansi Kulit</p>
-                        <p class="text-2xl font-bold text-slate-800"><span id="avg-gsr">{{ number_format($ringkasan['rata_gsr_eda'], 1) }} <span>µS</span></p>
+                        <p class="text-2xl font-bold text-slate-800"><span id="avg-gsr">{{ number_format($ringkasan['rata_gsr_eda'], 1) }}</span> <span>µS</span></p>
                     </div>
                 </div>
             </div>
@@ -302,7 +308,7 @@
                 'Stres Akut': 'bg-rose-100 text-rose-700 ring-rose-200',
                 'Pemulihan': 'bg-amber-100 text-amber-700 ring-amber-200',
             };
-            const HERO_DASAR = 'relative -mx-4 -mt-4 overflow-hidden sm:-mx-6 sm:-mt-6 lg:-mx-8 lg:-mt-8 bg-gradient-to-r text-white shadow-lg flex min-h-[100svh] flex-col ';
+            const OVERLAY_DASAR = 'pointer-events-none absolute inset-0 bg-gradient-to-r ';
             const KELAS_HERO = {
                 'Rileks': 'from-emerald-700 via-emerald-600 to-teal-500',
                 'Stres Akut': 'from-rose-700 via-rose-600 to-orange-500',
@@ -397,7 +403,9 @@
                 document.getElementById('gauge-ring').style.strokeDashoffset = KELILING * (1 - s.tingkat / 100);
                 tampilWajah(s.status);
                 tampilSaran(s.status);
-                document.getElementById('hero-box').className = HERO_DASAR + (KELAS_HERO[s.status] ?? KELAS_HERO['Rileks']);
+
+                // Warna status sekarang ada di lapisan overlay, bukan di #hero-box
+                document.getElementById('hero-overlay').className = OVERLAY_DASAR + (KELAS_HERO[s.status] ?? KELAS_HERO['Rileks']);
 
                 const badge = document.getElementById('status-badge');
                 badge.textContent = s.status;

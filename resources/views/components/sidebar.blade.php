@@ -54,9 +54,5 @@
         </x-navlink>
     </nav>
 
-    {{-- Info sensor --}}
-    <div class="m-4 rounded-2xl bg-white/10 p-4 text-xs text-emerald-100 ring-1 ring-white/15">
-        <p class="font-semibold text-white">Sensor Terintegrasi</p>
-        <p class="mt-1 leading-relaxed text-emerald-100/80">Grove-GSR &middot; MAX30102 &middot; MAX30205 &middot; ESP32</p>
-    </div>
+
 </aside>
